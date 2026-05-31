@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Honeypot CTI Dashboard</title>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0d1117; color:#c9d1d9; font-family:monospace; padding:20px; }
+h1 { color:#58a6ff; margin-bottom:20px; font-size:20px; }
+.cards { display:grid; grid-template-columns:repeat(8,1fr); gap:8px; margin-bottom:24px; }
+.card { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:12px; }
+.card .label { font-size:9px; color:#8b949e; margin-bottom:4px; }
+.card .value { font-size:18px; font-weight:bold; color:#58a6ff; }
+.card.danger .value { color:#f85149; }
+.card.warn .value { color:#e3b341; }
+.card.ok .value { color:#3fb950; }
+.card.purple .value { color:#a371f7; }
+.card.cyan .value { color:#39d353; }
+.card.ai .value { color:#ff9f43; }
+.card.ai { border-color:#ff9f43; }
+.card.adapt { border-color:#58a6ff; }
+.card.adapt .value { color:#58a6ff; }
+.card.feedback { border-color:#f778ba; }
+.card.feedback .value { color:#f778ba; }
+.grid2 { display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:24px; }
+.grid2b { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:24px; }
+.panel { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px; }
+.panel h3 { color:#8b949e; font-size:11px; margin-bottom:12px; text-transform:uppercase; letter-spacing:1px; }
+.panel.http-panel { border-color:#a371f7; }
+.panel.ftp-panel { border-color:#39d353; }
+.panel.ai-panel { border-color:#ff9f43; }
+.panel.adapt-panel { border-color:#58a6ff; }
+.panel.feedback-panel { border-color:#f778ba; }
+.panel.map-panel { border-color:#58a6ff; padding:0; overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:11px; }
+th { color:#8b949e; text-align:left; padding:5px 8px; border-bottom:1px solid #30363d; }
+td { padding:5px 8px; border-bottom:1px solid #21262d; }
+tr:hover td { background:#1c2128; }
+.badge { padding:2px 7px; border-radius:10px; font-size:10px; font-weight:bold; }
+.high { background:#3d1a1a; color:#f85149; }
+.med { background:#2d2108; color:#e3b341; }
+.low { background:#0d2116; color:#3fb950; }
+.cmd { background:#0d1f3c; color:#58a6ff; }
+.cred { background:#2d0d2d; color:#f778ba; }
+.http-b { background:#1a0d2e; color:#a371f7; }
+.ftp-b { background:#0d2116; color:#39d353; }
+.get-b { background:#0d2116; color:#3fb950; }
+.post-b { background:#2d2108; color:#e3b341; }
+.atk-b { background:#3d1a1a; color:#f85149; }
+.ai-b { background:#2d1f0a; color:#ff9f43; }
+.normal-b { background:#0d2116; color:#3fb950; }
+.adapt-b { background:#0d1f3c; color:#58a6ff; }
+.feedback-b { background:#2d0d2d; color:#f778ba; }
+#log { height:120px; overflow-y:auto; font-size:11px; }
+.log-line { padding:2px 0; border-bottom:1px solid #21262d; }
+.t{color:#58a6ff;} .c{color:#e3b341;} .ip{color:#3fb950;}
+.h{color:#a371f7;} .f{color:#39d353;} .ai{color:#ff9f43;}
+.divider { color:#8b949e; font-size:11px; margin:16px 0 8px 0; border-bottom:1px solid #30363d; padding-bottom:5px; letter-spacing:2px; }
+.stat-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #21262d; font-size:11px; }
+.stat-label { color:#8b949e; }
+.progress-bar { height:6px; background:#21262d; border-radius:3px; margin-top:4px; }
+.progress-fill { height:100%; border-radius:3px; transition:width 0.5s; }
+</style>
+</head>
+<body>
+<h1>&#9632; Honeypot CTI Dashboard</h1>
+
+<div class="cards">
+  <div class="card"><div class="label">Toplam Baglanti</div><div class="value" id="total">0</div></div>
+  <div class="card danger"><div class="label">Benzersiz IP</div><div class="value" id="uniq">0</div></div>
+  <div class="card warn"><div class="label">Komut</div><div class="value" id="totalcmd">0</div></div>
+  <div class="card purple"><div class="label">HTTP</div><div class="value" id="http_total">0</div></div>
+  <div class="card cyan"><div class="label">FTP</div><div class="value" id="ftp_total">0</div></div>
+  <div class="card ai"><div class="label">AI Anomali</div><div class="value" id="anomaly_count">0</div></div>
+  <div class="card adapt"><div class="label">Adaptasyon</div><div class="value" id="adapt_total">0</div></div>
+  <div class="card feedback"><div class="label">Ogrenilen Patern</div><div class="value" id="pattern_total">0</div></div>
+</div>
+
+<div class="grid2">
+  <div class="panel">
+    <h3>Son Baglantilar</h3>
+    <table>
+      <tr><th>Zaman</th><th>IP</th><th>Protokol</th><th>Kullanici</th><th>Parola</th><th>Risk</th><th>Skor</th><th>AI</th></tr>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h3>MITRE ATT&CK</h3>
+    <canvas id="mitreChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="grid2b">
+  <div class="panel">
+    <h3>Son Komutlar</h3>
+    <table>
+      <tr><th>Zaman</th><th>IP</th><th>Komut</th><th>Taktik</th></tr>
+      <tbody id="cmdrows"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h3>En Cok Kullanilan Komutlar</h3>
+    <canvas id="cmdChart" height="220"></canvas>
+  </div>
+</div>
+
+<!-- ADAPTİF HONEYPOT BÖLÜMÜ -->
+<div class="divider">&#9632; ADAPTİF HONEYPOT — SALDIRGAN DAVRANIŞ ANALİZİ</div>
+<div class="grid3">
+  <div class="panel adapt-panel">
+    <h3>Son Adaptasyonlar</h3>
+    <table>
+      <tr><th>Zaman</th><th>IP</th><th>Kural</th><th>Adaptasyon</th></tr>
+      <tbody id="adaptrows"></tbody>
+    </table>
+  </div>
+  <div class="panel adapt-panel">
+    <h3>Saldirgan Profilleri</h3>
+    <table>
+      <tr><th>IP</th><th>Davranis</th><th>Tehdit</th><th>Deneme</th></tr>
+      <tbody id="profilerows"></tbody>
+    </table>
+  </div>
+  <div class="panel adapt-panel">
+    <h3>Adaptasyon Dagilimi</h3>
+    <canvas id="adaptChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- GERİ BESLEME DÖNGÜSÜ BÖLÜMÜ -->
+<div class="divider">&#9632; TEHDİT İSTİHBARATI GERİ BESLEME DÖNGÜSÜ</div>
+<div class="grid3">
+  <div class="panel feedback-panel">
+    <h3>Ogrenilen Parola Paterleri</h3>
+    <table>
+      <tr><th>Parola</th><th>Frekans</th><th>Tehdit</th></tr>
+      <tbody id="learnedpwdrows"></tbody>
+    </table>
+  </div>
+  <div class="panel feedback-panel">
+    <h3>Ogrenilen Komut Paterleri</h3>
+    <table>
+      <tr><th>Komut</th><th>Frekans</th></tr>
+      <tbody id="learnedcmdrows"></tbody>
+    </table>
+  </div>
+  <div class="panel feedback-panel">
+    <h3>Son Ogrenme Olaylari</h3>
+    <div id="feedbackevents" style="height:200px;overflow-y:auto;font-size:11px;"></div>
+    <div style="margin-top:12px">
+      <div class="stat-row"><span class="stat-label">Toplam Patern</span><span style="color:#f778ba;font-weight:bold" id="ptotal">0</span></div>
+      <div class="stat-row"><span class="stat-label">Parola Paterni</span><span style="color:#e3b341" id="ppwd">0</span></div>
+      <div class="stat-row"><span class="stat-label">Komut Paterni</span><span style="color:#58a6ff" id="pcmd">0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI BÖLÜMÜ -->
+<div class="divider">&#9632; YAPAY ZEKA — OTOMATİK ÖĞRENME VE ANOMALİ TESPİTİ</div>
+<div class="grid3">
+  <div class="panel ai-panel">
+    <h3>&#129302; AI Model Durumu</h3>
+    <div class="stat-row"><span class="stat-label">Durum</span><span class="stat-value" id="ai-status" style="color:#ff9f43">Bekleniyor</span></div>
+    <div class="stat-row"><span class="stat-label">Egitim Sayisi</span><span class="stat-value" id="ai-train-count" style="color:#58a6ff">0</span></div>
+    <div class="stat-row"><span class="stat-label">Egitilen Oturum</span><span class="stat-value" id="ai-session-count" style="color:#3fb950">0</span></div>
+    <div class="stat-row"><span class="stat-label">Anomali Orani</span><span class="stat-value" id="ai-anomaly-rate" style="color:#f85149">%0</span></div>
+    <div class="stat-row"><span class="stat-label">Son Egitim</span><span class="stat-value" id="ai-last-train" style="color:#8b949e;font-size:10px">-</span></div>
+    <div class="stat-row"><span class="stat-label">Algoritma</span><span class="stat-value" style="color:#a371f7">Isolation Forest</span></div>
+    <div style="margin-top:12px">
+      <div style="font-size:10px;color:#8b949e;margin-bottom:4px">Anomali Orani</div>
+      <div class="progress-bar"><div class="progress-fill" id="anomaly-bar" style="width:0%;background:#ff9f43"></div></div>
+    </div>
+  </div>
+  <div class="panel ai-panel">
+    <h3>En Yuksek Skorlu Anomaliler</h3>
+    <table>
+      <tr><th>Kullanici</th><th>Parola</th><th>Skor</th><th>Durum</th></tr>
+      <tbody id="airows"></tbody>
+    </table>
+  </div>
+  <div class="panel ai-panel">
+    <h3>AI Analiz Dagilimi</h3>
+    <canvas id="aiChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- HTTP BÖLÜMÜ -->
+<div class="divider">&#9632; HTTP HONEYPOT (PORT 8080)</div>
+<div class="grid2">
+  <div class="panel http-panel">
+    <h3>Son HTTP Istekleri</h3>
+    <table>
+      <tr><th>Zaman</th><th>IP</th><th>Method</th><th>Path</th><th>Kullanici</th><th>Saldiri</th></tr>
+      <tbody id="httprows"></tbody>
+    </table>
+  </div>
+  <div class="panel http-panel">
+    <h3>En Cok Istenen Yollar</h3>
+    <canvas id="pathChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- FTP BÖLÜMÜ -->
+<div class="divider">&#9632; FTP HONEYPOT (PORT 2121)</div>
+<div class="grid2b">
+  <div class="panel ftp-panel">
+    <h3>Son FTP Oturumlari</h3>
+    <table>
+      <tr><th>Zaman</th><th>IP</th><th>Kullanici</th><th>Parola</th><th>Deneme</th><th>Komut</th></tr>
+      <tbody id="ftprows"></tbody>
+    </table>
+  </div>
+  <div class="panel ftp-panel">
+    <h3>Son FTP Komutlari</h3>
+    <div id="ftpcmds" style="height:180px;overflow-y:auto;font-size:11px;"></div>
+  </div>
+</div>
+
+<div class="grid2b">
+  <div class="panel">
+    <h3>Saatlik Saldiri Yogunlugu</h3>
+    <canvas id="hourlyChart" height="180"></canvas>
+  </div>
+  <div class="panel">
+    <h3>En Aktif IP Adresleri</h3>
+    <table>
+      <tr><th>Sira</th><th>IP</th><th>Toplam</th></tr>
+      <tbody id="topips"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:24px;">
+  <h3>Canli Log</h3>
+  <div id="log"></div>
+</div>
+
+<div class="divider">&#9632; KÜRESEL SALDIRI HARİTASI</div>
+<div class="panel map-panel" style="height:450px;margin-bottom:24px;">
+  <iframe src="/map" width="100%" height="450px" style="border:none;border-radius:8px;"></iframe>
+</div>
+
+<script>
+const socket = io();
+let mitreChart,cmdChart,hourlyChart,pathChart,aiChart,adaptChart;
+let shownIds=new Set(),shownCmds=new Set(),shownHttp=new Set();
+
+const WEAK=['123','1234','password','admin','root','test','guest'];
+const MITRE={
+  'ls':'Discovery','ls -la':'Discovery','pwd':'Discovery','whoami':'Discovery',
+  'id':'Discovery','uname':'Discovery','uname -a':'Discovery','hostname':'Discovery',
+  'ifconfig':'Discovery','ip a':'Discovery','ps':'Discovery','ps aux':'Discovery',
+  'w':'Discovery','uptime':'Discovery','free -m':'Discovery','df -h':'Discovery',
+  'env':'Discovery','history':'Discovery','crontab -l':'Discovery',
+  'cat /etc/passwd':'Credential Access','cat /etc/shadow':'Credential Access',
+  'wget':'Command and Control','curl':'Command and Control','nc':'Command and Control'
+};
+const ADAPT_COLORS={
+  'extended_session':'#58a6ff','rich_environment':'#3fb950',
+  'fake_download':'#e3b341','fake_credentials':'#f778ba','slow_response':'#f85149',
+};
+const THREAT_COLORS={'critical':'#f85149','high':'#e3b341','medium':'#ff9f43','low':'#3fb950'};
+
+socket.on('update', function(data) {
+  document.getElementById('total').textContent = data.total;
+  document.getElementById('uniq').textContent = data.unique_ips;
+  document.getElementById('totalcmd').textContent = data.total_cmds;
+  document.getElementById('http_total').textContent = data.http_total;
+  document.getElementById('ftp_total').textContent = data.ftp_total;
+  document.getElementById('anomaly_count').textContent = data.anomaly_count;
+  document.getElementById('adapt_total').textContent = data.adapt_total||0;
+  document.getElementById('pattern_total').textContent = data.pattern_total||0;
+  document.getElementById('ptotal').textContent = data.pattern_total||0;
+  document.getElementById('ppwd').textContent = data.pattern_passwords||0;
+  document.getElementById('pcmd').textContent = data.pattern_commands||0;
+
+  // AI Model
+  if(data.ml_stats){
+    const s=data.ml_stats;
+    document.getElementById('ai-status').textContent=s.status||'Bekleniyor';
+    document.getElementById('ai-train-count').textContent=s.train_count||0;
+    document.getElementById('ai-session-count').textContent=s.session_count||0;
+    document.getElementById('ai-anomaly-rate').textContent='%'+(s.anomaly_rate||0);
+    document.getElementById('ai-last-train').textContent=s.last_train?s.last_train.substring(11,19):'-';
+    document.getElementById('anomaly-bar').style.width=(s.anomaly_rate||0)+'%';
+    document.getElementById('ai-status').style.color=(s.status&&s.status.includes('Aktif'))?'#3fb950':'#ff9f43';
+  }
+
+  // Adaptasyon tablosu
+  const adtbody=document.getElementById('adaptrows');
+  adtbody.innerHTML='';
+  const ruleMap={'brute_force':'Brute-Force','reconnaissance':'Keşif',
+    'download_attempt':'İndirme','credential_harvest':'Kimlik Çalma','dangerous_execution':'Tehlikeli'};
+  (data.adaptations||[]).forEach(a=>{
+    const color=ADAPT_COLORS[a.adaptation]||'#58a6ff';
+    adtbody.innerHTML+='<tr><td>'+a.timestamp.substring(11,19)+'</td><td>'+a.src_ip+
+      '</td><td><span class="badge" style="background:#0d1f3c;color:'+color+'">'+
+      (ruleMap[a.rule]||a.rule)+'</span></td><td style="color:'+color+';font-size:10px">'+a.adaptation+'</td></tr>';
+  });
+
+  // Profil tablosu
+  const prbtbody=document.getElementById('profilerows');
+  prbtbody.innerHTML='';
+  (data.profiles||[]).forEach(p=>{
+    const tc=THREAT_COLORS[p.threat]||'#3fb950';
+    const ac=ADAPT_COLORS[p.adaptation]||'#58a6ff';
+    prbtbody.innerHTML+='<tr><td>'+p.src_ip+'</td><td style="color:'+ac+';font-size:10px">'+
+      (p.behavior||'-')+'</td><td style="color:'+tc+';font-weight:bold">'+
+      (p.threat||'low').toUpperCase()+'</td><td>'+p.attempts+'</td></tr>';
+  });
+
+  // Adaptasyon chart
+  if(adaptChart) adaptChart.destroy();
+  const adaptCounts={};
+  (data.adaptations||[]).forEach(a=>{adaptCounts[a.adaptation]=(adaptCounts[a.adaptation]||0)+1;});
+  if(Object.keys(adaptCounts).length>0){
+    adaptChart=new Chart(document.getElementById('adaptChart').getContext('2d'),{
+      type:'doughnut',
+      data:{labels:Object.keys(adaptCounts),datasets:[{data:Object.values(adaptCounts),
+        backgroundColor:Object.keys(adaptCounts).map(k=>ADAPT_COLORS[k]||'#58a6ff')}]},
+      options:{plugins:{legend:{labels:{color:'#c9d1d9',font:{size:9}}}}}
+    });
+  }
+
+  // Öğrenilen parolalar
+  const lpwdbody=document.getElementById('learnedpwdrows');
+  lpwdbody.innerHTML='';
+  (data.top_learned_passwords||[]).forEach(p=>{
+    const tc=p.threat==='high'?'#f85149':p.threat==='medium'?'#e3b341':'#3fb950';
+    lpwdbody.innerHTML+='<tr><td style="color:#f778ba">'+p.pwd+'</td><td style="color:#58a6ff;font-weight:bold">'+
+      p.cnt+'</td><td style="color:'+tc+'">'+p.threat.toUpperCase()+'</td></tr>';
+  });
+
+  // Öğrenilen komutlar
+  const lcmdbody=document.getElementById('learnedcmdrows');
+  lcmdbody.innerHTML='';
+  (data.top_learned_commands||[]).forEach(c=>{
+    lcmdbody.innerHTML+='<tr><td style="color:#58a6ff">'+c.cmd+'</td><td style="color:#e3b341;font-weight:bold">'+c.cnt+'</td></tr>';
+  });
+
+  // Feedback olayları
+  const fbevents=document.getElementById('feedbackevents');
+  fbevents.innerHTML='';
+  (data.feedback_events||[]).forEach(e=>{
+    fbevents.innerHTML+='<div style="padding:3px 0;border-bottom:1px solid #21262d">'+
+      '<span style="color:#8b949e">'+e.ts.substring(11,19)+'</span> '+
+      '<span style="color:#f778ba">['+e.type+']</span> '+
+      '<span style="font-size:10px">'+e.desc+'</span></div>';
+  });
+
+  // Bağlantı tablosu
+  const tbody=document.getElementById('rows');
+  tbody.innerHTML='';
+  data.sessions.forEach(s=>{
+    const risk=WEAK.includes(s.password)?'<span class="badge high">YUKSEK</span>':'<span class="badge med">ORTA</span>';
+    const score=data.scores[s.session_id]||0;
+    const sc=score>=75?'#f85149':score>=50?'#e3b341':'#3fb950';
+    const proto=s.protocol||'Telnet';
+    const pb=proto==='SSH'?'<span class="badge cmd">SSH</span>':
+               proto==='HTTP'?'<span class="badge http-b">HTTP</span>':
+               proto==='FTP'?'<span class="badge ftp-b">FTP</span>':
+               '<span class="badge med">Telnet</span>';
+    const ml=data.ml_data[s.session_id];
+    const aiBadge=ml?(ml.is_anomaly?'<span class="badge atk-b">⚠ANO</span>':'<span class="badge normal-b">✓NRM</span>'):'-';
+    tbody.innerHTML+='<tr><td>'+s.timestamp.substring(11,19)+'</td><td>'+s.src_ip+
+      '</td><td>'+pb+'</td><td>'+s.username+'</td><td>'+s.password+
+      '</td><td>'+risk+'</td><td style="color:'+sc+';font-weight:bold">'+score+
+      '</td><td>'+aiBadge+'</td></tr>';
+  });
+
+  // Komut tablosu
+  const ctbody=document.getElementById('cmdrows');
+  ctbody.innerHTML='';
+  data.commands.forEach(c=>{
+    const tactic=MITRE[c.command]||'Unknown';
+    const cls=tactic==='Discovery'?'cmd':tactic==='Credential Access'?'cred':'med';
+    ctbody.innerHTML+='<tr><td>'+c.timestamp.substring(11,19)+'</td><td>'+c.src_ip+
+      '</td><td>'+c.command+'</td><td><span class="badge '+cls+'">'+tactic+'</span></td></tr>';
+  });
+
+  // AI anomali tablosu
+  const aitbody=document.getElementById('airows');
+  aitbody.innerHTML='';
+  (data.top_anomalies||[]).forEach(a=>{
+    const sc=a.score>=80?'#f85149':a.score>=70?'#e3b341':'#ff9f43';
+    aitbody.innerHTML+='<tr><td style="color:#ff9f43">'+a.username+'</td><td>'+a.password+
+      '</td><td style="color:'+sc+';font-weight:bold">'+a.score.toFixed(1)+
+      '</td><td><span class="badge atk-b">⚠</span></td></tr>';
+  });
+
+  // HTTP tablosu
+  const htbody=document.getElementById('httprows');
+  htbody.innerHTML='';
+  data.http_sessions.forEach(s=>{
+    let attacks=[];
+    try{attacks=JSON.parse(s.attacks||'[]');}catch(e){}
+    const ab=attacks.map(a=>'<span class="badge atk-b">'+a.replace('_',' ').toUpperCase()+'</span>').join(' ')||'-';
+    const mb=s.method==='POST'?'<span class="badge post-b">POST</span>':'<span class="badge get-b">GET</span>';
+    const user=s.username?'<span style="color:#e3b341">'+s.username+'</span>':'-';
+    htbody.innerHTML+='<tr><td>'+s.timestamp.substring(11,19)+'</td><td>'+s.src_ip+
+      '</td><td>'+mb+'</td><td style="color:#a371f7">'+s.path+'</td><td>'+user+'</td><td>'+ab+'</td></tr>';
+  });
+
+  // FTP tablosu
+  const ftbody=document.getElementById('ftprows');
+  ftbody.innerHTML='';
+  data.ftp_sessions.forEach(s=>{
+    let cmds=[];
+    try{cmds=JSON.parse(s.commands||'[]');}catch(e){}
+    ftbody.innerHTML+='<tr><td>'+s.timestamp.substring(11,19)+'</td><td>'+s.src_ip+
+      '</td><td style="color:#39d353">'+s.username+'</td><td>'+s.password+
+      '</td><td>'+s.attempts+'</td><td>'+cmds.length+'</td></tr>';
+  });
+
+  // FTP komutları
+  const ftpcmds=document.getElementById('ftpcmds');
+  ftpcmds.innerHTML='';
+  data.ftp_sessions.forEach(s=>{
+    let cmds=[];
+    try{cmds=JSON.parse(s.commands||'[]');}catch(e){}
+    cmds.forEach(c=>{
+      const danger=['STOR','DELE','RMD','MKD'].some(d=>c.startsWith(d));
+      const color=danger?'#f85149':'#39d353';
+      ftpcmds.innerHTML+='<div style="padding:2px 0;border-bottom:1px solid #21262d">'+
+        '<span style="color:#8b949e">'+s.src_ip+'</span> → '+
+        '<span style="color:'+color+'">'+c+'</span>'+
+        (danger?' <span class="badge atk-b">DANGER</span>':'')+
+        '</div>';
+    });
+  });
+
+  // Canlı log
+  const logDiv=document.getElementById('log');
+  data.sessions.forEach(s=>{
+    if(!shownIds.has(s.session_id)){
+      shownIds.add(s.session_id);
+      const proto=s.protocol||'Telnet';
+      const cls=proto==='HTTP'?'h':proto==='FTP'?'f':'t';
+      const ml=data.ml_data[s.session_id];
+      const aiStr=ml&&ml.is_anomaly?' <span style="color:#ff9f43">⚠AI</span>':'';
+      logDiv.innerHTML='<div class="log-line"><span class="'+cls+'">['+proto+']</span> <span class="ip">'+
+        s.src_ip+'</span> | '+s.username+' / '+s.password+aiStr+'</div>'+logDiv.innerHTML;
+    }
+  });
+  data.commands.forEach(c=>{
+    const key=c.timestamp+c.command;
+    if(!shownCmds.has(key)){
+      shownCmds.add(key);
+      logDiv.innerHTML='<div class="log-line"><span class="c">[CMD]</span> <span class="ip">'+
+        c.src_ip+'</span> → '+c.command+'</div>'+logDiv.innerHTML;
+    }
+  });
+  data.http_sessions.forEach(s=>{
+    const key=s.timestamp+s.path;
+    if(!shownHttp.has(key)){
+      shownHttp.add(key);
+      let attacks=[];
+      try{attacks=JSON.parse(s.attacks||'[]');}catch(e){}
+      const atk=attacks.length?' ⚠ '+attacks.join(','):'';
+      logDiv.innerHTML='<div class="log-line"><span class="h">[HTTP]</span> <span class="ip">'+
+        s.src_ip+'</span> '+s.method+' '+s.path+atk+'</div>'+logDiv.innerHTML;
+    }
+  });
+
+  // Grafikler
+  if(mitreChart) mitreChart.destroy();
+  mitreChart=new Chart(document.getElementById('mitreChart').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Initial Access','Credential Access','Discovery','Cmd&Control'],
+      datasets:[{data:[data.total,data.cred_access,data.discovery,data.c2],
+      backgroundColor:['#1f6feb','#f85149','#e3b341','#3fb950']}]},
+    options:{plugins:{legend:{labels:{color:'#c9d1d9',font:{size:10}}}}}
+  });
+
+  if(cmdChart) cmdChart.destroy();
+  if(data.top_cmds.length>0){
+    cmdChart=new Chart(document.getElementById('cmdChart').getContext('2d'),{
+      type:'bar',
+      data:{labels:data.top_cmds.map(c=>c[0]),
+        datasets:[{label:'Kullanim',data:data.top_cmds.map(c=>c[1]),backgroundColor:'#388bfd'}]},
+      options:{indexAxis:'y',plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b949e'}},y:{ticks:{color:'#8b949e',font:{size:10}}}}}
+    });
+  }
+
+  if(aiChart) aiChart.destroy();
+  if(data.ml_total>0){
+    aiChart=new Chart(document.getElementById('aiChart').getContext('2d'),{
+      type:'doughnut',
+      data:{labels:['Anomali','Normal'],
+        datasets:[{data:[data.anomaly_count,data.ml_total-data.anomaly_count],
+        backgroundColor:['#ff9f43','#3fb950']}]},
+      options:{plugins:{legend:{labels:{color:'#c9d1d9',font:{size:11}}}}}
+    });
+  }
+
+  if(hourlyChart) hourlyChart.destroy();
+  if(data.hourly&&data.hourly.length>0){
+    hourlyChart=new Chart(document.getElementById('hourlyChart').getContext('2d'),{
+      type:'line',
+      data:{labels:data.hourly.map(h=>h[0]+'h'),
+        datasets:[{label:'Saldiri',data:data.hourly.map(h=>h[1]),
+        borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.1)',
+        tension:0.4,fill:true,borderWidth:2}]},
+      options:{plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b949e',font:{size:9}},grid:{color:'#21262d'}},
+                y:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}}}}
+    });
+  }
+
+  if(pathChart) pathChart.destroy();
+  if(data.top_paths&&data.top_paths.length>0){
+    pathChart=new Chart(document.getElementById('pathChart').getContext('2d'),{
+      type:'bar',
+      data:{labels:data.top_paths.map(p=>p[0]),
+        datasets:[{label:'Istek',data:data.top_paths.map(p=>p[1]),backgroundColor:'#a371f7'}]},
+      options:{indexAxis:'y',plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#8b949e'}},y:{ticks:{color:'#8b949e',font:{size:9}}}}}
+    });
+  }
+
+  const tipbody=document.getElementById('topips');
+  tipbody.innerHTML='';
+  if(data.top_ips){
+    data.top_ips.forEach((ip,i)=>{
+      tipbody.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+ip[0]+
+        '</td><td><span style="color:#58a6ff;font-weight:bold">'+ip[1]+'</span></td></tr>';
+    });
+  }
+});
+</script>
+</body>
+</html>

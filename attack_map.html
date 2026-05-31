@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_d687b23c3c5de97ecd19579dcdd2550b {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/MarkerCluster.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.1.0/MarkerCluster.Default.css"/>
+    <script src="https://cdn.jsdelivr.net/gh/python-visualization/folium@main/folium/templates/leaflet_heat.min.js"></script>
+</head>
+<body>
+    
+    
+    <div style='position:fixed;bottom:30px;left:30px;z-index:1000;
+                background:#0d1117;border:2px solid #30363d;border-radius:10px;
+                padding:15px;font-family:monospace;color:#c9d1d9;min-width:220px'>
+        <h4 style='color:#58a6ff;margin:0 0 10px 0'>&#9632; Honeypot CTI</h4>
+        <div style='margin-bottom:5px'><span style='color:#f85149'>&#9679;</span> Yüksek Tehdit (&gt;=30)</div>
+        <div style='margin-bottom:5px'><span style='color:#e3b341'>&#9679;</span> Orta Tehdit (10-29)</div>
+        <div style='margin-bottom:5px'><span style='color:#3fb950'>&#9679;</span> Düşük Tehdit (&lt;10)</div>
+        <hr style='border-color:#30363d;margin:10px 0'>
+        <div>Toplam Saldırı: <b style='color:#f85149'>327</b></div>
+        <div>Kaynak Sayısı: <b style='color:#58a6ff'>20</b></div>
+        <div>Telnet: <b style='color:#e3b341'>18</b></div>
+        <div>SSH: <b style='color:#388bfd'>5</b></div>
+        <div>HTTP: <b style='color:#a371f7'>24</b></div>
+        <div>FTP: <b style='color:#39d353'>4</b></div>
+        <br><span style='color:#e3b341'>⚠ Demo veri kullanılıyor</span>
+        <hr style='border-color:#30363d;margin:10px 0'>
+        <div style='font-size:10px;color:#8b949e'>
+            Cem KILIÇ — 220401044<br>
+            İstanbul Atlas Üniversitesi
+        </div>
+    </div>
+    
+    
+    <div style='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:1000;
+                background:#0d1117;border:2px solid #58a6ff;border-radius:10px;
+                padding:10px 20px;font-family:monospace;color:#58a6ff;font-weight:bold;font-size:16px'>
+        &#9632; Honeypot CTI — Küresel Saldırı Haritası
+    </div>
+    
+    
+            <div class="folium-map" id="map_d687b23c3c5de97ecd19579dcdd2550b" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_d687b23c3c5de97ecd19579dcdd2550b = L.map(
+                "map_d687b23c3c5de97ecd19579dcdd2550b",
+                {
+                    center: [30.0, 20.0],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 2,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_408eea94df9a3a81b27cdce000b385bf = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_408eea94df9a3a81b27cdce000b385bf.addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var marker_cluster_0258c627730d198abaacbf73ce3c61a8 = L.markerClusterGroup(
+                {
+}
+            );
+        
+    
+            var marker_4b491386ea2b0ab6fcc1642d42cce497 = L.marker(
+                [50.11, 8.68],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_330b47c19f7bd819b66f644fe748af9c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_70a343b6e3f2b5757e4b74197e9784e9 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_556e1e00f183500e989529ba81ce6d6d = $(`<div id="html_556e1e00f183500e989529ba81ce6d6d" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>185.220.101.45</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Almanya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Frankfurt</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:orange'>Telnet</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>15</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_70a343b6e3f2b5757e4b74197e9784e9.setContent(html_556e1e00f183500e989529ba81ce6d6d);
+            
+        
+
+        marker_4b491386ea2b0ab6fcc1642d42cce497.bindPopup(popup_70a343b6e3f2b5757e4b74197e9784e9)
+        ;
+
+        
+    
+    
+            marker_4b491386ea2b0ab6fcc1642d42cce497.bindTooltip(
+                `<div>
+                     185.220.101.45 (Almanya) — 15 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_4b491386ea2b0ab6fcc1642d42cce497.setIcon(icon_330b47c19f7bd819b66f644fe748af9c);
+            
+    
+            var marker_dd33cccb60bf293f2e100233ba80d3b3 = L.marker(
+                [55.75, 37.61],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_612858421a662a12fd34542bbe2f7228 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_94bce39f623f3cb32883dc7b76fdf406 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_153ae94349e7893832d415cbd2bd5195 = $(`<div id="html_153ae94349e7893832d415cbd2bd5195" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>45.142.212.100</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Rusya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Moskova</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>23</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_94bce39f623f3cb32883dc7b76fdf406.setContent(html_153ae94349e7893832d415cbd2bd5195);
+            
+        
+
+        marker_dd33cccb60bf293f2e100233ba80d3b3.bindPopup(popup_94bce39f623f3cb32883dc7b76fdf406)
+        ;
+
+        
+    
+    
+            marker_dd33cccb60bf293f2e100233ba80d3b3.bindTooltip(
+                `<div>
+                     45.142.212.100 (Rusya) — 23 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_dd33cccb60bf293f2e100233ba80d3b3.setIcon(icon_612858421a662a12fd34542bbe2f7228);
+            
+    
+            var marker_dfe1361cd7c2923d57efbcfec496a015 = L.marker(
+                [39.9, 116.39],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_2622f72e9137bc774b29aa1d2f4d7c01 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_910361029f1cf2185e343cae927a0c67 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_cad8af93d4f943c1ae34ffe4ca949543 = $(`<div id="html_cad8af93d4f943c1ae34ffe4ca949543" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>103.75.190.12</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Cin</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Pekin</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:purple'>HTTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>45</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#f85149'>HIGH</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_910361029f1cf2185e343cae927a0c67.setContent(html_cad8af93d4f943c1ae34ffe4ca949543);
+            
+        
+
+        marker_dfe1361cd7c2923d57efbcfec496a015.bindPopup(popup_910361029f1cf2185e343cae927a0c67)
+        ;
+
+        
+    
+    
+            marker_dfe1361cd7c2923d57efbcfec496a015.bindTooltip(
+                `<div>
+                     103.75.190.12 (Cin) — 45 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_dfe1361cd7c2923d57efbcfec496a015.setIcon(icon_2622f72e9137bc774b29aa1d2f4d7c01);
+            
+    
+            var marker_9eb2da8c62b3336b877e365aaaa89055 = L.marker(
+                [52.37, 4.89],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_39f08ea7a7082d4e7916071c93d95bb1 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_e0d81be35d1a92b221e34bcb85489320 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_61f85a1b66197fdfbbd2989ba406ff62 = $(`<div id="html_61f85a1b66197fdfbbd2989ba406ff62" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>194.165.16.75</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Hollanda</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Amsterdam</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:green'>FTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>8</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_e0d81be35d1a92b221e34bcb85489320.setContent(html_61f85a1b66197fdfbbd2989ba406ff62);
+            
+        
+
+        marker_9eb2da8c62b3336b877e365aaaa89055.bindPopup(popup_e0d81be35d1a92b221e34bcb85489320)
+        ;
+
+        
+    
+    
+            marker_9eb2da8c62b3336b877e365aaaa89055.bindTooltip(
+                `<div>
+                     194.165.16.75 (Hollanda) — 8 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_9eb2da8c62b3336b877e365aaaa89055.setIcon(icon_39f08ea7a7082d4e7916071c93d95bb1);
+            
+    
+            var marker_913839cde09efc0df019363589684550 = L.marker(
+                [50.45, 30.52],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_8c34ebe6d5bd8a16c30cab8294630b5d = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_1414e2950ebb3d36301cee9b4bcc896f = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_f930d66fd90e935d08e35b18a9e886ee = $(`<div id="html_f930d66fd90e935d08e35b18a9e886ee" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>91.240.118.172</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Ukrayna</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Kiev</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>12</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_1414e2950ebb3d36301cee9b4bcc896f.setContent(html_f930d66fd90e935d08e35b18a9e886ee);
+            
+        
+
+        marker_913839cde09efc0df019363589684550.bindPopup(popup_1414e2950ebb3d36301cee9b4bcc896f)
+        ;
+
+        
+    
+    
+            marker_913839cde09efc0df019363589684550.bindTooltip(
+                `<div>
+                     91.240.118.172 (Ukrayna) — 12 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_913839cde09efc0df019363589684550.setIcon(icon_8c34ebe6d5bd8a16c30cab8294630b5d);
+            
+    
+            var marker_9a00bbca67ce17c980c3bdba7cc22697 = L.marker(
+                [59.93, 30.32],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_1a78a8925d085be3f879a0760bc5fb12 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_3460892f4c478d7ab20949040229c306 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_b0ac77c1999a1476dcf448b894c0072e = $(`<div id="html_b0ac77c1999a1476dcf448b894c0072e" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>5.188.206.14</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Rusya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>St.Petersburg</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:orange'>Telnet</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>19</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_3460892f4c478d7ab20949040229c306.setContent(html_b0ac77c1999a1476dcf448b894c0072e);
+            
+        
+
+        marker_9a00bbca67ce17c980c3bdba7cc22697.bindPopup(popup_3460892f4c478d7ab20949040229c306)
+        ;
+
+        
+    
+    
+            marker_9a00bbca67ce17c980c3bdba7cc22697.bindTooltip(
+                `<div>
+                     5.188.206.14 (Rusya) — 19 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_9a00bbca67ce17c980c3bdba7cc22697.setIcon(icon_1a78a8925d085be3f879a0760bc5fb12);
+            
+    
+            var marker_d3c2300f5d127cdc091d9f3ce8799669 = L.marker(
+                [51.92, 4.47],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_ffe9abe5c52c1d9d85bea4fcb34568a4 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_431f0ea5a6e974d671b6423f7f9f935d = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_cd5b74588f4bf6c5d883ed110eb86393 = $(`<div id="html_cd5b74588f4bf6c5d883ed110eb86393" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>89.248.165.36</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Hollanda</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Rotterdam</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:purple'>HTTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>7</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_431f0ea5a6e974d671b6423f7f9f935d.setContent(html_cd5b74588f4bf6c5d883ed110eb86393);
+            
+        
+
+        marker_d3c2300f5d127cdc091d9f3ce8799669.bindPopup(popup_431f0ea5a6e974d671b6423f7f9f935d)
+        ;
+
+        
+    
+    
+            marker_d3c2300f5d127cdc091d9f3ce8799669.bindTooltip(
+                `<div>
+                     89.248.165.36 (Hollanda) — 7 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_d3c2300f5d127cdc091d9f3ce8799669.setIcon(icon_ffe9abe5c52c1d9d85bea4fcb34568a4);
+            
+    
+            var marker_c81c99c47c2bd21074273c3e267aec08 = L.marker(
+                [48.85, 2.35],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_66f6f2a7e236ba7a35ad81f0226f8d15 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_5abd7f0057a6c2e12adaa96707ab23cb = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_fcb21d9a0d10e56e5cb7df7c15065c57 = $(`<div id="html_fcb21d9a0d10e56e5cb7df7c15065c57" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>62.210.183.50</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Fransa</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Paris</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>11</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_5abd7f0057a6c2e12adaa96707ab23cb.setContent(html_fcb21d9a0d10e56e5cb7df7c15065c57);
+            
+        
+
+        marker_c81c99c47c2bd21074273c3e267aec08.bindPopup(popup_5abd7f0057a6c2e12adaa96707ab23cb)
+        ;
+
+        
+    
+    
+            marker_c81c99c47c2bd21074273c3e267aec08.bindTooltip(
+                `<div>
+                     62.210.183.50 (Fransa) — 11 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_c81c99c47c2bd21074273c3e267aec08.setIcon(icon_66f6f2a7e236ba7a35ad81f0226f8d15);
+            
+    
+            var marker_43c465e602e17031b826e301dc99877b = L.marker(
+                [31.22, 121.46],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_3aa4a65ef4aff697a50e6f9a0d95aae8 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_e9ba18bcae23f2e118a8909d374c03a7 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_f40947a11ecb18d6102c7b6d1b9bec40 = $(`<div id="html_f40947a11ecb18d6102c7b6d1b9bec40" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>218.92.0.218</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Cin</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Sangay</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:green'>FTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>33</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#f85149'>HIGH</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_e9ba18bcae23f2e118a8909d374c03a7.setContent(html_f40947a11ecb18d6102c7b6d1b9bec40);
+            
+        
+
+        marker_43c465e602e17031b826e301dc99877b.bindPopup(popup_e9ba18bcae23f2e118a8909d374c03a7)
+        ;
+
+        
+    
+    
+            marker_43c465e602e17031b826e301dc99877b.bindTooltip(
+                `<div>
+                     218.92.0.218 (Cin) — 33 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_43c465e602e17031b826e301dc99877b.setIcon(icon_3aa4a65ef4aff697a50e6f9a0d95aae8);
+            
+    
+            var marker_27292ecc7c54b7896b5ce22fc84a909a = L.marker(
+                [44.43, 26.1],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_ac81848184762aa6826f3aded5891ce3 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_dd0788dc205ccb14e2e47326c98af7ca = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_6163707051c3eaaf8d36ae1df0dc864a = $(`<div id="html_6163707051c3eaaf8d36ae1df0dc864a" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>185.156.73.54</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Romanya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Bukres</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:orange'>Telnet</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>9</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_dd0788dc205ccb14e2e47326c98af7ca.setContent(html_6163707051c3eaaf8d36ae1df0dc864a);
+            
+        
+
+        marker_27292ecc7c54b7896b5ce22fc84a909a.bindPopup(popup_dd0788dc205ccb14e2e47326c98af7ca)
+        ;
+
+        
+    
+    
+            marker_27292ecc7c54b7896b5ce22fc84a909a.bindTooltip(
+                `<div>
+                     185.156.73.54 (Romanya) — 9 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_27292ecc7c54b7896b5ce22fc84a909a.setIcon(icon_ac81848184762aa6826f3aded5891ce3);
+            
+    
+            var marker_41a1e88eb52a3c81ed39080b09061492 = L.marker(
+                [6.52, 3.38],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_67c27e0a647a56015b3cff9bef1f7a44 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_f93bcbaae8a18269bd12e5f2fc75d632 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_cb59f820186b718dc8dfb2d098afa702 = $(`<div id="html_cb59f820186b718dc8dfb2d098afa702" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>41.216.186.30</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Nijerya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Lagos</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:purple'>HTTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>6</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_f93bcbaae8a18269bd12e5f2fc75d632.setContent(html_cb59f820186b718dc8dfb2d098afa702);
+            
+        
+
+        marker_41a1e88eb52a3c81ed39080b09061492.bindPopup(popup_f93bcbaae8a18269bd12e5f2fc75d632)
+        ;
+
+        
+    
+    
+            marker_41a1e88eb52a3c81ed39080b09061492.bindTooltip(
+                `<div>
+                     41.216.186.30 (Nijerya) — 6 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_41a1e88eb52a3c81ed39080b09061492.setIcon(icon_67c27e0a647a56015b3cff9bef1f7a44);
+            
+    
+            var marker_4e38aa8ddfc7fdc0d9eafab23104cd09 = L.marker(
+                [32.06, 118.78],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_99278cd2efc79920dbdfbc0ea43d9029 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_835d7f27099cde187a003d22b135551b = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_1e294cbc9c96a8bb3a809e704e9552be = $(`<div id="html_1e294cbc9c96a8bb3a809e704e9552be" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>180.101.88.197</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Cin</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Nanjing</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>28</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_835d7f27099cde187a003d22b135551b.setContent(html_1e294cbc9c96a8bb3a809e704e9552be);
+            
+        
+
+        marker_4e38aa8ddfc7fdc0d9eafab23104cd09.bindPopup(popup_835d7f27099cde187a003d22b135551b)
+        ;
+
+        
+    
+    
+            marker_4e38aa8ddfc7fdc0d9eafab23104cd09.bindTooltip(
+                `<div>
+                     180.101.88.197 (Cin) — 28 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_4e38aa8ddfc7fdc0d9eafab23104cd09.setIcon(icon_99278cd2efc79920dbdfbc0ea43d9029);
+            
+    
+            var marker_4786a9d76c9955f66ff917888ce1406d = L.marker(
+                [40.71, -74.0],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_1fedae4003da5274f01d954bec23cfb0 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_3b05fa9f163707c1d95d3dec7d6a0985 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_dd539cbfd20bf57a4589d3969ea242df = $(`<div id="html_dd539cbfd20bf57a4589d3969ea242df" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>192.241.209.188</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>ABD</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>New York</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:purple'>HTTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>5</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_3b05fa9f163707c1d95d3dec7d6a0985.setContent(html_dd539cbfd20bf57a4589d3969ea242df);
+            
+        
+
+        marker_4786a9d76c9955f66ff917888ce1406d.bindPopup(popup_3b05fa9f163707c1d95d3dec7d6a0985)
+        ;
+
+        
+    
+    
+            marker_4786a9d76c9955f66ff917888ce1406d.bindTooltip(
+                `<div>
+                     192.241.209.188 (ABD) — 5 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_4786a9d76c9955f66ff917888ce1406d.setIcon(icon_1fedae4003da5274f01d954bec23cfb0);
+            
+    
+            var marker_2a70ea166e632c3b082ee26703031cb0 = L.marker(
+                [1.35, 103.82],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_501886533ea8ff3af22656cc2489c037 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_4305c9685099db3e097e143e274f0a8b = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_c4af3a5b59882c7410386bfdee3106bb = $(`<div id="html_c4af3a5b59882c7410386bfdee3106bb" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>159.65.74.168</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Singapur</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Singapur</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>14</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_4305c9685099db3e097e143e274f0a8b.setContent(html_c4af3a5b59882c7410386bfdee3106bb);
+            
+        
+
+        marker_2a70ea166e632c3b082ee26703031cb0.bindPopup(popup_4305c9685099db3e097e143e274f0a8b)
+        ;
+
+        
+    
+    
+            marker_2a70ea166e632c3b082ee26703031cb0.bindTooltip(
+                `<div>
+                     159.65.74.168 (Singapur) — 14 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_2a70ea166e632c3b082ee26703031cb0.setIcon(icon_501886533ea8ff3af22656cc2489c037);
+            
+    
+            var marker_5ab88bd790405042294556cae80e835f = L.marker(
+                [52.52, 13.4],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_f51bf09f75342e79375a869a19b2deca = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_76e3cfd8d173e2a7396c1c200b75acd1 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_fb543f08fd521bd4f152aaf0760b0359 = $(`<div id="html_fb543f08fd521bd4f152aaf0760b0359" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>185.220.100.253</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Almanya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Berlin</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:orange'>Telnet</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>21</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_76e3cfd8d173e2a7396c1c200b75acd1.setContent(html_fb543f08fd521bd4f152aaf0760b0359);
+            
+        
+
+        marker_5ab88bd790405042294556cae80e835f.bindPopup(popup_76e3cfd8d173e2a7396c1c200b75acd1)
+        ;
+
+        
+    
+    
+            marker_5ab88bd790405042294556cae80e835f.bindTooltip(
+                `<div>
+                     185.220.100.253 (Almanya) — 21 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_5ab88bd790405042294556cae80e835f.setIcon(icon_f51bf09f75342e79375a869a19b2deca);
+            
+    
+            var marker_fe6948d0b54a69318051f3bddf6d2e28 = L.marker(
+                [52.38, 4.9],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_1ce49c29230dfce80a1a9f0a20bca045 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_6b289fb8528707c9d3ca50069e389820 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_fe8ef110716e3315900cde8426ae2b36 = $(`<div id="html_fe8ef110716e3315900cde8426ae2b36" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>80.82.77.139</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Hollanda</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Amsterdam</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:green'>FTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>17</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#e3b341'>MEDIUM</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_6b289fb8528707c9d3ca50069e389820.setContent(html_fe8ef110716e3315900cde8426ae2b36);
+            
+        
+
+        marker_fe6948d0b54a69318051f3bddf6d2e28.bindPopup(popup_6b289fb8528707c9d3ca50069e389820)
+        ;
+
+        
+    
+    
+            marker_fe6948d0b54a69318051f3bddf6d2e28.bindTooltip(
+                `<div>
+                     80.82.77.139 (Hollanda) — 17 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_fe6948d0b54a69318051f3bddf6d2e28.setIcon(icon_1ce49c29230dfce80a1a9f0a20bca045);
+            
+    
+            var marker_befc526f97001d7638310229cc800a89 = L.marker(
+                [30.27, 120.15],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_f4424a60ba72694f83e5a783eb012791 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_8dc414534efa8ae2b763f5a71dcaf7e2 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_183bcacbbadb5a46350c5c456fe1c602 = $(`<div id="html_183bcacbbadb5a46350c5c456fe1c602" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>58.218.199.234</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Cin</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Hangzhou</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>39</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#f85149'>HIGH</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_8dc414534efa8ae2b763f5a71dcaf7e2.setContent(html_183bcacbbadb5a46350c5c456fe1c602);
+            
+        
+
+        marker_befc526f97001d7638310229cc800a89.bindPopup(popup_8dc414534efa8ae2b763f5a71dcaf7e2)
+        ;
+
+        
+    
+    
+            marker_befc526f97001d7638310229cc800a89.bindTooltip(
+                `<div>
+                     58.218.199.234 (Cin) — 39 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_befc526f97001d7638310229cc800a89.setIcon(icon_f4424a60ba72694f83e5a783eb012791);
+            
+    
+            var marker_95def82c6503222532881913b00cfab7 = L.marker(
+                [45.46, 9.19],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_5ee3f8bd842fcf288a8c7992adb289b8 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_48bb24e7ea9cbcb377b7264d7417a7ed = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_d12caa4837457b1a5807168ec60a97e9 = $(`<div id="html_d12caa4837457b1a5807168ec60a97e9" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>185.234.219.100</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Italya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Milano</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:purple'>HTTP</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>8</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_48bb24e7ea9cbcb377b7264d7417a7ed.setContent(html_d12caa4837457b1a5807168ec60a97e9);
+            
+        
+
+        marker_95def82c6503222532881913b00cfab7.bindPopup(popup_48bb24e7ea9cbcb377b7264d7417a7ed)
+        ;
+
+        
+    
+    
+            marker_95def82c6503222532881913b00cfab7.bindTooltip(
+                `<div>
+                     185.234.219.100 (Italya) — 8 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_95def82c6503222532881913b00cfab7.setIcon(icon_5ee3f8bd842fcf288a8c7992adb289b8);
+            
+    
+            var marker_616e9a52a18747104aa62f9615b809e2 = L.marker(
+                [41.01, 28.97],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_1639d5a49d45ba9261fb648d45d6b9da = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_fff431736968e442b0389fc6fc254ecf = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_7f8d8b4b79e1fcb6dc3a77f5446fc2c9 = $(`<div id="html_7f8d8b4b79e1fcb6dc3a77f5446fc2c9" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>77.73.68.100</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Turkiye</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Istanbul</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:orange'>Telnet</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>4</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_fff431736968e442b0389fc6fc254ecf.setContent(html_7f8d8b4b79e1fcb6dc3a77f5446fc2c9);
+            
+        
+
+        marker_616e9a52a18747104aa62f9615b809e2.bindPopup(popup_fff431736968e442b0389fc6fc254ecf)
+        ;
+
+        
+    
+    
+            marker_616e9a52a18747104aa62f9615b809e2.bindTooltip(
+                `<div>
+                     77.73.68.100 (Turkiye) — 4 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_616e9a52a18747104aa62f9615b809e2.setIcon(icon_1639d5a49d45ba9261fb648d45d6b9da);
+            
+    
+            var marker_32fb9f1937c0b1ae1e5cb2fa5882e3b0 = L.marker(
+                [-1.29, 36.82],
+                {
+}
+            ).addTo(marker_cluster_0258c627730d198abaacbf73ce3c61a8);
+        
+    
+            var icon_157a3ffa9d419df9a5d5a7620d9fd5c2 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "exclamation-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_7bd2866938d150d9d2263621a0ae2de4 = L.popup({
+  "maxWidth": 250,
+});
+
+        
+            
+                var html_b788f5df3eb999ed52c98bc13695b837 = $(`<div id="html_b788f5df3eb999ed52c98bc13695b837" style="width: 100.0%; height: 100.0%;">         <div style='background:#1a1a2e;color:#c9d1d9;padding:12px;border-radius:8px;font-family:monospace;min-width:200px'>             <h4 style='color:#f85149;margin:0 0 8px 0'>⚠ Saldırı Kaynağı</h4>             <table style='width:100%'>                 <tr><td style='color:#8b949e'>IP:</td><td style='color:#58a6ff;font-weight:bold'>196.207.44.175</td></tr>                 <tr><td style='color:#8b949e'>Ülke:</td><td>Kenya</td></tr>                 <tr><td style='color:#8b949e'>Şehir:</td><td>Nairobi</td></tr>                 <tr><td style='color:#8b949e'>Protokol:</td><td style='color:blue'>SSH</td></tr>                 <tr><td style='color:#8b949e'>Bağlantı:</td><td style='color:#f85149;font-weight:bold'>3</td></tr>                 <tr><td style='color:#8b949e'>Tehdit:</td><td style='color:#3fb950'>LOW</td></tr>             </table>             <p style='color:#e3b341;font-size:10px;margin-top:8px'>⚠ Demo veri — gerçek trafik için VPS gerekli</p>         </div>         </div>`)[0];
+                popup_7bd2866938d150d9d2263621a0ae2de4.setContent(html_b788f5df3eb999ed52c98bc13695b837);
+            
+        
+
+        marker_32fb9f1937c0b1ae1e5cb2fa5882e3b0.bindPopup(popup_7bd2866938d150d9d2263621a0ae2de4)
+        ;
+
+        
+    
+    
+            marker_32fb9f1937c0b1ae1e5cb2fa5882e3b0.bindTooltip(
+                `<div>
+                     196.207.44.175 (Kenya) — 3 bağlantı
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_32fb9f1937c0b1ae1e5cb2fa5882e3b0.setIcon(icon_157a3ffa9d419df9a5d5a7620d9fd5c2);
+            
+    
+            marker_cluster_0258c627730d198abaacbf73ce3c61a8.addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var circle_80d388d0728bf31ceed60475240f1364 = L.circle(
+                [55.75, 37.61],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 184000, "stroke": true, "weight": 2}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var circle_9a1cb35dcfbe63e7b84bd003555bd068 = L.circle(
+                [39.9, 116.39],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "red", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 360000, "stroke": true, "weight": 2}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var circle_ac99db07f3e229991fcabe503f16ad60 = L.circle(
+                [31.22, 121.46],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "red", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 264000, "stroke": true, "weight": 2}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var circle_90e2e76096ed0f678a6eefb930e09936 = L.circle(
+                [32.06, 118.78],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 224000, "stroke": true, "weight": 2}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var circle_deb69c6dfabd10ecb35126bc60f5d9eb = L.circle(
+                [52.52, 13.4],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 168000, "stroke": true, "weight": 2}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var circle_2dd0dffb4db739d38239c7079cc46669 = L.circle(
+                [30.27, 120.15],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "red", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 312000, "stroke": true, "weight": 2}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var heat_map_b177fdcb589ca39b4ebe44a1140ebbf6 = L.heatLayer(
+                [[50.11, 8.68, 15], [55.75, 37.61, 23], [39.9, 116.39, 45], [52.37, 4.89, 8], [50.45, 30.52, 12], [59.93, 30.32, 19], [51.92, 4.47, 7], [48.85, 2.35, 11], [31.22, 121.46, 33], [44.43, 26.1, 9], [6.52, 3.38, 6], [32.06, 118.78, 28], [40.71, -74.0, 5], [1.35, 103.82, 14], [52.52, 13.4, 21], [52.38, 4.9, 17], [30.27, 120.15, 39], [45.46, 9.19, 8], [41.01, 28.97, 4], [-1.29, 36.82, 3]],
+                {
+  "minOpacity": 0.3,
+  "maxZoom": 18,
+  "radius": 25,
+  "blur": 15,
+}
+            );
+        
+    
+            heat_map_b177fdcb589ca39b4ebe44a1140ebbf6.addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+        
+    
+            var layer_control_17dbb7bf666756f29f968cbc49b7cdae_layers = {
+                base_layers : {
+                    "cartodbdarkmatter" : tile_layer_408eea94df9a3a81b27cdce000b385bf,
+                },
+                overlays :  {
+                    "Sald\u0131r\u0131lar" : marker_cluster_0258c627730d198abaacbf73ce3c61a8,
+                    "Yo\u011funluk Haritas\u0131" : heat_map_b177fdcb589ca39b4ebe44a1140ebbf6,
+                },
+            };
+            let layer_control_17dbb7bf666756f29f968cbc49b7cdae = L.control.layers(
+                layer_control_17dbb7bf666756f29f968cbc49b7cdae_layers.base_layers,
+                layer_control_17dbb7bf666756f29f968cbc49b7cdae_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": true,
+  "autoZIndex": true,
+}
+            ).addTo(map_d687b23c3c5de97ecd19579dcdd2550b);
+
+        
+</script>
+</html>

@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  telnet-honeypot:
+    build: .
+    command: python3 honeypot.py
+    ports:
+      - "2323:2323"
+    volumes:
+      - ./honeypot.db:/app/honeypot.db
+    restart: unless-stopped
+    networks:
+      - honeypot-net
+
+  ssh-honeypot:
+    build: .
+    command: python3 ssh_honeypot.py
+    ports:
+      - "2222:2222"
+    volumes:
+      - ./honeypot.db:/app/honeypot.db
+    restart: unless-stopped
+    networks:
+      - honeypot-net
+
+  http-honeypot:
+    build: .
+    command: python3 http_honeypot.py
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./honeypot.db:/app/honeypot.db
+    restart: unless-stopped
+    networks:
+      - honeypot-net
+
+  ftp-honeypot:
+    build: .
+    command: python3 ftp_honeypot.py
+    ports:
+      - "2121:2121"
+    volumes:
+      - ./honeypot.db:/app/honeypot.db
+    restart: unless-stopped
+    networks:
+      - honeypot-net
+
+  smtp-honeypot:
+    build: .
+    command: python3 smtp_honeypot.py
+    ports:
+      - "2525:2525"
+    volumes:
+      - ./honeypot.db:/app/honeypot.db
+    restart: unless-stopped
+    networks:
+      - honeypot-net
+
+  dashboard:
+    build: .
+    command: python3 dashboard_live.py
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./honeypot.db:/app/honeypot.db
+    restart: unless-stopped
+    networks:
+      - honeypot-net
+    depends_on:
+      - telnet-honeypot
+      - ssh-honeypot
+
+networks:
+  honeypot-net:
+    driver: bridge

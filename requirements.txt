@@ -1,0 +1,13 @@
+flask
+flask-socketio
+flask-httpauth
+paramiko
+scikit-learn
+numpy
+reportlab
+folium
+requests
+geoip2
+gunicorn
+gevent
+gevent-websocket

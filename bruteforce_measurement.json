@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-05-26T17:45:12.332470",
+  "results": {
+    "true_positive": 0,
+    "false_positive": 3,
+    "true_negative": 3,
+    "false_negative": 25
+  },
+  "accuracy": 9.67741935483871,
+  "false_positive_rate": 50.0
+}
